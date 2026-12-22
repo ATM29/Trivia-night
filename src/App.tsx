@@ -21,7 +21,14 @@ type Place =
   | { at: 'join'; game: Peek }
   | { at: 'room'; room: Room };
 
-const codeInAddress = () => location.pathname.match(/^\/([a-z]{4})\/?$/i)?.[1].toUpperCase();
+const appBase = import.meta.env.BASE_URL;
+const appPath = (path = '') => `${appBase}${path}`;
+const codeInAddress = () => {
+  let path = location.pathname;
+  try { path = sessionStorage.getItem('trivia:route') ?? path; } catch { /* storage can be disabled */ }
+  const withinApp = path.startsWith(appBase) ? path.slice(appBase.length) : path.replace(/^\//, '');
+  return withinApp.match(/^([a-z]{4})\/?$/i)?.[1].toUpperCase();
+};
 
 export function App() {
   const [place, setPlace] = useState<Place>({ at: codeInAddress() ? 'opening' : 'home' });
@@ -29,6 +36,7 @@ export function App() {
   // Opened from an invite: straight back into the game if they were in it, otherwise in through the door.
   useEffect(() => {
     const code = codeInAddress();
+    try { sessionStorage.removeItem('trivia:route'); } catch { /* storage can be disabled */ }
     if (!code) return;
     let current = true;
     const open = async () => {
@@ -52,23 +60,23 @@ export function App() {
   const origin = useInviteOrigin();
 
   const goHome = useCallback((notice?: string) => {
-    history.replaceState(null, '', '/');
+    history.replaceState(null, '', appPath());
     setPlace({ at: 'home', notice });
   }, []);
   const enter = useCallback((next: Room) => {
-    history.replaceState(null, '', `/${next.code}`);
-    history.pushState(null, '', `/${next.code}`);  // something for a stray back-swipe to use up
+    history.replaceState(null, '', appPath(next.code));
+    history.pushState(null, '', appPath(next.code));  // something for a stray back-swipe to use up
     setSetup(false);
     setPlace({ at: 'room', room: next });
   }, []);
   const onFound = useCallback((game: Peek) => setPlace({ at: 'join', game }), []);
-  const visit = (next: Place) => { history.pushState(null, '', '/'); setPlace(next); };
+  const visit = (next: Place) => { history.pushState(null, '', appPath()); setPlace(next); };
 
   useEffect(() => {
     // A stray back-swipe shouldn't drop anyone out of a game. There's a Leave button for that.
     const onBack = () => {
-      if (room) return history.pushState(null, '', `/${room.code}`);
-      history.replaceState(null, '', '/');
+      if (room) return history.pushState(null, '', appPath(room.code));
+      history.replaceState(null, '', appPath());
       setPlace({ at: 'home' });
     };
     window.addEventListener('popstate', onBack);
@@ -84,7 +92,7 @@ export function App() {
   let scene: Scene;
   if (room && view) {
     scene = sceneFor(room, view, {
-      setup, setSetup, link: `${origin}/${room.code}`,
+      setup, setSetup, link: `${origin}${appPath(room.code)}`,
       leave: () => { room.leave(); goHome(); },
     });
   } else {

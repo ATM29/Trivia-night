@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Joining Trivia Night…</title>
+  </head>
+  <body>
+    <script>
+      const folder = location.pathname.slice(0, location.pathname.lastIndexOf('/') + 1);
+      try { sessionStorage.setItem('trivia:route', location.pathname); } catch { /* storage can be disabled */ }
+      location.replace(folder);
+    </script>
+  </body>
+</html>

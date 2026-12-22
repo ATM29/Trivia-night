@@ -1,0 +1,51 @@
+name: Publish Trivia Night
+
+on:
+  push:
+    branches: [main, arena/05e04846-trivia-night]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build site
+        run: npm run build
+        env:
+          VITE_BASE_PATH: /Trivia-night/
+          VITE_SUPABASE_URL: https://wmpksflzlyamjuiqmgle.supabase.co
+          VITE_SUPABASE_KEY: sb_publishable_X1zfkXvEtpiuAJutv7cmRA_ueH2DBr0
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Publish site
+        id: deployment
+        uses: actions/deploy-pages@v4
