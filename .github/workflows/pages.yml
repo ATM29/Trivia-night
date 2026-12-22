@@ -35,6 +35,8 @@ jobs:
           VITE_SUPABASE_KEY: sb_publishable_X1zfkXvEtpiuAJutv7cmRA_ueH2DBr0
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
