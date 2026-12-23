@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '../Icon';
-import { Bar, fitted, LETTERS, listed, useReached, useViewport } from '../parts';
+import { Bar, fitted, LETTERS, listed, number, useReached, useViewport } from '../parts';
 import { Page, useWater } from '../Stage';
 import { clock, type GameState, type Room } from '../room';
+import { getLanguage, t } from '../i18n';
 
 export function Question({ room, state, choice }: { room: Room; state: GameState; choice: number | null }) {
   const water = useWater();
@@ -43,9 +44,9 @@ export function Question({ room, state, choice }: { room: Room; state: GameState
 
   return (
     <Page tide={{ from: round.opensAt, to: closesAt }} className="question">
-      <Bar left={`${round.turn} of ${round.total}`} right={
+      <Bar left={`${number(round.turn)} ${t('of')} ${number(round.total)}`} right={
         crew.length <= 8
-          ? <ul className="crew" aria-label={`${answered.length} of ${crew.length} have answered`}>
+          ? <ul className="crew" aria-label={t(`${number(answered.length)} of ${number(crew.length)} have answered`)}>
               {crew.map((p) => <li key={p.id} data-in={p.answered || (p.id === room.me && choice !== null) || undefined}><Icon name={p.creature} /></li>)}
             </ul>
           : `${answered.length} of ${crew.length} in`
@@ -53,9 +54,9 @@ export function Question({ room, state, choice }: { room: Room; state: GameState
       <div className="ask">
         <h1 className="prompt" style={{ fontSize: fitted(round.prompt, viewport, 0.36) }}>{round.prompt}</h1>
         <p className="status" role="status">
-          {over ? 'Time’s up'
-            : choice !== null ? (pending.length ? <>Locked in. Waiting for <bdi>{listed(pending.map((p) => p.name))}</bdi></> : 'Locked in')
-              : !playing ? 'Answer on your phone' : ''}
+          {over ? t('Time’s up')
+            : choice !== null ? (pending.length ? <>{t('Locked in. Waiting for')} <bdi>{listed(pending.map((p) => p.name))}</bdi></> : t('Locked in'))
+              : !playing ? t('Answer on your phone') : ''}
         </p>
       </div>
       <ol className="options" style={{ '--in': `${optionsIn}ms`, '--x': touch.x, '--y': touch.y } as CSSProperties}>
@@ -67,7 +68,7 @@ export function Question({ room, state, choice }: { room: Room; state: GameState
                 if (e.clientX) setTouch({ x: `${e.clientX - box.left}px`, y: `${e.clientY - box.top}px` });
                 void room.answer(i);
               }}>
-              <span className="letter">{LETTERS[i]}</span>
+              <span className="letter">{getLanguage() === 'ar' ? ['أ', 'ب', 'ج', 'د'][i] : LETTERS[i]}</span>
               <span>{option}</span>
             </button>
           </li>

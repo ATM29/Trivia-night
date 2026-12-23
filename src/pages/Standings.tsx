@@ -3,6 +3,7 @@ import { Icon } from '../Icon';
 import { Bar, HostDock, listed, number, ordinal, ranked, useAfter } from '../parts';
 import { Page } from '../Stage';
 import type { GameState, Player, Room } from '../room';
+import { getLanguage, t } from '../i18n';
 
 const FULL = 1.02; // the leader's bar runs off the edge of the screen
 
@@ -18,8 +19,8 @@ export function Standings({ room, state }: { room: Room; state: GameState }) {
   const most = Math.max(1, now[0]?.score ?? 0);
 
   return (
-    <Page className="standings" dock={<HostDock room={room} state={state} action="Next question" onGo={() => room.next()} />}>
-      <Bar left={`After ${round.turn} of ${round.total}`} />
+    <Page className="standings" dock={<HostDock room={room} state={state} action={t('Next question')} onGo={() => room.next()} />}>
+      <Bar left={getLanguage() === 'ar' ? `بعد السؤال ${number(round.turn)} من ${number(round.total)}` : `After ${round.turn} of ${round.total}`} />
       <Headline now={now} me={room.me} />
       <ol className="scores" style={{ '--n': now.length } as CSSProperties}>
         {now.map(({ player, score }) => {
@@ -44,9 +45,13 @@ function Headline({ now, me }: { now: ReturnType<typeof ranked>; me: string }) {
   const lead = now.filter((r) => r.place === 1);
   const mine = now.find((r) => r.player.id === me);
   const next = now.find((r) => r.place > 1);
-  const name = (r: (typeof now)[number]) => (r.player.id === me ? 'You' : r.player.name);
+  const name = (r: (typeof now)[number]) => (r.player.id === me ? t('You') : r.player.name);
   let title: string;
-  if (!lead.length || lead[0].score === 0) title = 'Nobody’s scored yet';
+  if (!lead.length || lead[0].score === 0) title = t('Nobody’s scored yet');
+  else if (getLanguage() === 'ar') title = lead.length > 1
+    ? `${listed(lead.map(name))} متعادلون في الصدارة`
+    : !next ? `${name(lead[0])} لديه ${number(lead[0].score)} نقطة`
+      : `${name(lead[0])} يتقدم بـ ${number(lead[0].score - next.score)} نقطة`;
   else if (lead.length > 1) title = lead.some((r) => r.player.id === me)
     ? `You’re level with ${listed(lead.filter((r) => r.player.id !== me).map(name))}`
     : `${listed(lead.map(name))} are level`;
@@ -57,7 +62,7 @@ function Headline({ now, me }: { now: ReturnType<typeof ranked>; me: string }) {
   return (
     <div className="headline">
       <h1 className="heading">{title}</h1>
-      {mine && above && <p>You’re {ordinal(mine.place)}, {number(above.score - mine.score)} behind <bdi>{above.player.name}</bdi></p>}
+      {mine && above && <p>{getLanguage() === 'ar' ? `أنت في ${ordinal(mine.place)}، يفصلك ${number(above.score - mine.score)} نقطة عن` : `You’re ${ordinal(mine.place)}, ${number(above.score - mine.score)} behind`} <bdi>{above.player.name}</bdi></p>}
     </div>
   );
 }

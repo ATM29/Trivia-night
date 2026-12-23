@@ -4,6 +4,7 @@ import { Bar, useSpot, useViewport } from '../parts';
 import { Page } from '../Stage';
 import { lastPersona, problemOf, type Persona, type Problem } from '../room';
 import { CREATURES } from '../topics';
+import { getLanguage, t } from '../i18n';
 
 const all = Object.keys(CREATURES);
 const TROUBLE: Partial<Record<Problem, string>> = {
@@ -51,16 +52,16 @@ export function You({ joining, taken = [], onGo, onWatch, onBack }: {
 
   return (
     <Page tide={{ share: floats ? 1 - surface / h : 0.3 }} className="you">
-      <Bar left={<button className="link" onClick={onBack}>Back</button>}
-        right={joining?.host ? <>Joining <bdi>{joining.host}</bdi>’s game</> : joining ? 'Joining the game' : 'Hosting a game'} />
+      <Bar left={<button className="link" onClick={onBack}>{t('Back')}</button>}
+        right={joining?.host ? getLanguage() === 'ar' ? <>جارٍ الانضمام إلى لعبة مع <bdi>{joining.host}</bdi></> : <>Joining <bdi>{joining.host}</bdi>’s game</> : joining ? t('Joining the game') : t('Hosting a game')} />
       <form className="you-form" onSubmit={(e) => { e.preventDefault(); if (ready) void go(() => onGo({ name: name.trim(), creature })); }}>
         <label className="field">
-          <span>Your name</span>
+          <span>{t('Your name')}</span>
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} dir="auto"
             autoFocus={!name} autoComplete="given-name" autoCapitalize="words" spellCheck={false} enterKeyHint="go" />
         </label>
         <fieldset className="creatures">
-          <legend>Your creature</legend>
+          <legend>{t('Your creature')}</legend>
           <div>
             {all.map((c) => (
               <button type="button" key={c} aria-label={CREATURES[c]} title={CREATURES[c]} aria-pressed={c === creature}
@@ -77,11 +78,11 @@ export function You({ joining, taken = [], onGo, onWatch, onBack }: {
           </div>
         )}
         <div className="stack">
-          {trouble && <p className="hint" role="alert">{trouble}</p>}
-          <button className="solid" disabled={!ready || busy}>{joining ? 'Join the game' : 'Open the game'}</button>
+          {trouble && <p className="hint" role="alert">{t(trouble)}</p>}
+          <button className="solid" disabled={!ready || busy}>{joining ? t('Join the game') : t('Open the game')}</button>
           {onWatch && (
             <button type="button" className="link" disabled={busy} onClick={() => void go(onWatch)}>
-              Not playing? Use this as the big screen
+              {t('Not playing? Use this as the big screen')}
             </button>
           )}
         </div>

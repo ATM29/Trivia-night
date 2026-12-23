@@ -4,6 +4,7 @@ import { Bar, HostName, isWide, listed, margin, Qr, useSpot, useViewport, type S
 import { Page, useWater } from '../Stage';
 import type { GameState, Player, Room } from '../room';
 import { topicOf } from '../topics';
+import { t } from '../i18n';
 
 export function Lobby({ room, state, link, onSetup, onLeave }: {
   room: Room; state: GameState; link: string; onSetup: () => void; onLeave: () => void;
@@ -25,12 +26,12 @@ export function Lobby({ room, state, link, onSetup, onLeave }: {
 
   return (
     <Page tide={{ share: 1 - shoal.surface / h }} className="lobby">
-      <Bar left={<button className="link" onClick={onLeave}>Leave</button>}
-        right={hosting && <button className="link" onClick={onSetup}>Game setup</button>} />
+      <Bar left={<button className="link" onClick={onLeave}>{t('Leave')}</button>}
+        right={hosting && <button className="link" onClick={onSetup}>{t('Game setup')}</button>} />
       <section className="invite">
         <BigCode code={state.code} />
         <div>
-          <p>Scan, or join at <b>{link.replace(/^https?:\/\//, '').replace(/\/\w+$/, '')}</b></p>
+          <p>{t('Scan, or join at')} <b>{link.replace(/^https?:\/\//, '').replace(/\/\w+$/, '')}</b></p>
           <Share link={link} />
         </div>
         <Qr text={link} />
@@ -39,12 +40,12 @@ export function Lobby({ room, state, link, onSetup, onLeave }: {
       <Shoal players={playing} me={room.me} fit={shoal} />
       <footer className="lobby-foot">
         <p>
-          {playing.length === 0 ? 'Nobody’s here yet' : playing.length === 1 && playing[0].id === room.me ? 'Just you so far' : `${playing.length} in the water`}
-          {hosting && <>. {count} questions, {seconds} seconds each{categories.length < 3 && `, all ${listed(categories.map((c) => topicOf(c).name))}`}</>}
+          {playing.length === 0 ? t('Nobody’s here yet') : playing.length === 1 && playing[0].id === room.me ? t('Just you so far') : `${playing.length} ${t('in the water')}`}
+          {hosting && <>. {count} {t('questions')}, {seconds} {t('seconds each')}{categories.length < 3 && `, ${t('categories')}: ${listed(categories.map((c) => t(topicOf(c).name)))}`}</>}
         </p>
         {hosting
-          ? <button className="solid" disabled={starting || playing.length === 0} onClick={(e) => start(e.clientX || window.innerWidth / 2)}>Start the game</button>
-          : <p className="waiting"><span>Waiting for <HostName state={state} /></span></p>}
+          ? <button className="solid" disabled={starting || playing.length === 0} onClick={(e) => start(e.clientX || window.innerWidth / 2)}>{t('Start the game')}</button>
+          : <p className="waiting"><span>{t('Waiting for')} <HostName state={state} /></span></p>}
       </footer>
     </Page>
   );
@@ -80,7 +81,7 @@ function Share({ link }: { link: string }) {
     }
     setCopied(await copy(link));
   };
-  return <button className="link" onClick={() => void share()}>{copied ? 'Link copied' : 'Share the link'}</button>;
+  return <button className="link" onClick={() => void share()}>{copied ? t('Link copied') : t('Share the link')}</button>;
 }
 
 async function copy(text: string) {

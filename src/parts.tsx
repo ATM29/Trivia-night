@@ -4,12 +4,14 @@ import { encode } from 'uqr';
 import { Icon } from './Icon';
 import { useWater } from './Stage';
 import { clock, type GameState, type Guess, type Player, type Room } from './room';
+import { getLanguage, t } from './i18n';
 
 export const LETTERS = ['A', 'B', 'C', 'D'];
 
-export const number = (n: number) => n.toLocaleString('en');
+export const number = (n: number) => n.toLocaleString(getLanguage() === 'ar' ? 'ar-EG' : 'en');
 
 export function ordinal(n: number) {
+  if (getLanguage() === 'ar') return `المركز ${number(n)}`;
   const suffix = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th';
   return `${n}${suffix}`;
 }
@@ -19,7 +21,7 @@ export function listed(names: string[], most = 3) {
   if (names.length <= 1) return names[0] ?? '';
   const shown = names.length > most ? names.slice(0, most - 1) : names.slice(0, -1);
   const last = names.length > most ? `${names.length - shown.length} more` : names.at(-1);
-  return `${shown.join(', ')} and ${last}`;
+  return getLanguage() === 'ar' ? `${shown.join('، ')} و${last}` : `${shown.join(', ')} and ${last}`;
 }
 
 /** Highest first. People on the same score share a place. */
@@ -117,7 +119,7 @@ export function Who({ picks, players, me }: { picks: Guess[]; players: Player[];
 /** The host by name, unless the host is a big screen that isn't playing. */
 export function HostName({ state }: { state: GameState }) {
   const host = state.players.find((p) => p.id === state.hostId);
-  return host?.playing ? <bdi>{host.name}</bdi> : <>the host</>;
+  return host?.playing ? <bdi>{host.name}</bdi> : <>{t('the host')}</>;
 }
 
 /** The water at the bottom of the screen: the host's next step, or who everyone is waiting for. */
@@ -138,7 +140,7 @@ export function HostDock({ room, state, action, onGo }: {
       </button>
     );
   }
-  return <p className="dock-note">{state.settings.auto && state.phase !== 'finished' ? 'Moving on in a moment' : <>Waiting for <HostName state={state} /></>}</p>;
+  return <p className="dock-note">{state.settings.auto && state.phase !== 'finished' ? t('Moving on in a moment') : <>{t('Waiting for')} <HostName state={state} /></>}</p>;
 }
 
 export function Qr({ text }: { text: string }) {
@@ -155,7 +157,7 @@ export function Qr({ text }: { text: string }) {
     return { size, path };
   }, [text]);
   return (
-    <svg className="qr" viewBox={`0 0 ${size} ${size}`} fill="currentColor" shapeRendering="crispEdges" role="img" aria-label="QR code to join this game">
+    <svg className="qr" viewBox={`0 0 ${size} ${size}`} fill="currentColor" shapeRendering="crispEdges" role="img" aria-label={t('QR code to join this game')}>
       <path d={path} />
     </svg>
   );

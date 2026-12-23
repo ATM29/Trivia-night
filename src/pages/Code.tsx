@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Bar } from '../parts';
 import { Page } from '../Stage';
 import { peek, problemOf, type Peek } from '../room';
+import { t } from '../i18n';
 
 const LENGTH = 4;
 
@@ -38,17 +39,17 @@ export function Code({ first = '', onFound, onBack }: { first?: string; onFound:
 
   return (
     <Page tide={{ share: trouble ? 0.07 : 0.1 + code.length * 0.08 }} className="code-page">
-      <Bar left={<button className="link" onClick={onBack}>Back</button>} />
+      <Bar left={<button className="link" onClick={onBack}>{t('Back')}</button>} />
       <div className="middle">
-        <h1 className="heading">What’s the code?</h1>
+        <h1 className="heading">{t('What’s the code?')}</h1>
         <label className="slots" onClick={() => input.current?.focus()}>
           {Array.from({ length: LENGTH }, (_, i) => (
             <span key={i} data-next={i === code.length || undefined}>{code[i] ?? ''}</span>
           ))}
-          <input ref={input} value={code} onChange={(e) => type(e.target.value)} autoFocus aria-label="Game code"
+          <input ref={input} value={code} onChange={(e) => type(e.target.value)} autoFocus aria-label={t('Game code')}
             autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="go" />
         </label>
-        <p className="hint" role="status">{trouble || 'It’s on the host’s screen.'}</p>
+        <p className="hint" role="status">{t(trouble || 'It’s on the host’s screen.')}</p>
       </div>
     </Page>
   );

@@ -4,6 +4,7 @@ import { Bar, fitted, HostDock, isSideways, listed, number, ordinal, ranked, use
 import { Page } from '../Stage';
 import type { GameState, PastRound, Room } from '../room';
 import { topicOf } from '../topics';
+import { getLanguage, t } from '../i18n';
 
 export function Finale({ room, state, onLeave }: { room: Room; state: GameState; onLeave: () => void }) {
   const all = ranked(state.players);
@@ -17,18 +18,20 @@ export function Finale({ room, state, onLeave }: { room: Room; state: GameState;
   const titleSpace = isSideways(viewport) ? { w: viewport.w * 0.4, h: viewport.h } : viewport;
 
   const won = winners.some((r) => r.player.id === room.me);
-  const names = [...(won ? ['You'] : []), ...winners.filter((r) => r.player.id !== room.me).map((r) => r.player.name)];
-  const title = winners.length === 0 ? 'Nobody scored' : `${listed(names)} ${winners.length > 1 ? 'tie' : won ? 'win' : 'wins'}`;
+  const names = [...(won ? [t('You')] : []), ...winners.filter((r) => r.player.id !== room.me).map((r) => r.player.name)];
+  const title = winners.length === 0 ? t('Nobody scored') : getLanguage() === 'ar'
+    ? `${listed(names)} ${winners.length > 1 ? 'تعادلوا' : won ? 'فزت' : 'فاز'}`
+    : `${listed(names)} ${winners.length > 1 ? 'tie' : won ? 'win' : 'wins'}`;
 
   return (
-    <Page className="finale" dock={<HostDock room={room} state={state} action="Play again" onGo={() => room.again()} />}>
-      <Bar left={<button className="link" onClick={onLeave}>Leave</button>} right={
-        <button className="link" onClick={() => recap.current?.scrollIntoView({ behavior: 'smooth' })}>Who picked what</button>
+    <Page className="finale" dock={<HostDock room={room} state={state} action={t('Play again')} onGo={() => room.again()} />}>
+      <Bar left={<button className="link" onClick={onLeave}>{t('Leave')}</button>} right={
+        <button className="link" onClick={() => recap.current?.scrollIntoView({ behavior: 'smooth' })}>{t('Who picked what')}</button>
       } />
       <div className="podium-page">
         <div className="headline">
           <h1 className="winner" style={{ fontSize: fitted(title, titleSpace, 0.24, 0.165, 0.17) }}>{title}</h1>
-          {mine && mine.place > 1 && <p>You came {ordinal(mine.place)} with {number(mine.score)}</p>}
+          {mine && mine.place > 1 && <p>{getLanguage() === 'ar' ? `حصلت على ${ordinal(mine.place)} برصيد ${number(mine.score)} نقطة` : `You came ${ordinal(mine.place)} with ${number(mine.score)}`}</p>}
         </div>
         <ol className="podium" style={{ '--creature': `${size}px`, '--n': top.length } as CSSProperties}>
           {top.map(({ player, score, place }, i) => (
@@ -69,11 +72,11 @@ function Recap({ room, state }: { room: Room; state: GameState }) {
   if (!rounds.length) return null;
   return (
     <section className="recap">
-      <h2 className="heading">Who picked what</h2>
+      <h2 className="heading">{t('Who picked what')}</h2>
       <ol>
         {rounds.map((r) => (
           <li key={r.turn}>
-            <p className="recap-topic"><Icon name={topicOf(r.category).icon} />{topicOf(r.category).name}</p>
+            <p className="recap-topic"><Icon name={topicOf(r.category).icon} />{t(topicOf(r.category).name)}</p>
             <h3>{r.prompt}</h3>
             <ul className="recap-picks">
               {r.options.map((option, i) => {
@@ -82,7 +85,7 @@ function Recap({ room, state }: { room: Room; state: GameState }) {
                 return (right || who.length > 0) && (
                   <li key={i} className={right ? 'pool' : ''} data-right={right || undefined}>
                     <strong>{option}</strong>
-                    {who.length ? <Who picks={who} players={state.players} me={room.me} /> : <p>Nobody got it</p>}
+                    {who.length ? <Who picks={who} players={state.players} me={room.me} /> : <p>{t('Nobody got it')}</p>}
                   </li>
                 );
               })}

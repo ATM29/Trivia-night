@@ -1,5 +1,6 @@
 import { Icon } from '../Icon';
 import { Page } from '../Stage';
+import { number } from '../parts';
 import type { GameState, Room, Settings } from '../room';
 import { TOPICS } from '../topics';
 import { t } from '../i18n';
@@ -17,9 +18,9 @@ export function Setup({ room, state, onDone }: { room: Room; state: GameState; o
   return (
     <Page className="setup" dock={<button className="dock-action" onClick={onDone}>{t('Done')}</button>}>
       <h1 className="heading">{t('Game setup')}</h1>
-      <Choice label={t('Questions')} options={[5, 10, 15, 20].map((n) => ({ value: n, name: String(n) }))}
+      <Choice label={t('Questions')} options={[5, 10, 15, 20].map((n) => ({ value: n, name: number(n) }))}
         value={settings.count} onPick={(count) => set({ count })} />
-      <Choice label={t('Seconds to answer')} options={[15, 20, 24, 30].map((n) => ({ value: n, name: String(n) }))}
+      <Choice label={t('Seconds to answer')} options={[15, 20, 24, 30].map((n) => ({ value: n, name: number(n) }))}
         value={settings.seconds} onPick={(seconds) => set({ seconds })} />
       <Choice label={t('Between questions')} options={[{ value: false, name: t('I press next') }, { value: true, name: t('Keep moving') }]}
         value={settings.auto} onPick={(auto) => set({ auto })} />

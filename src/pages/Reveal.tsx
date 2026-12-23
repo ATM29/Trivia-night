@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Bar, HostDock, LETTERS, number, Who } from '../parts';
 import { Page } from '../Stage';
 import type { GameState, Room } from '../room';
+import { getLanguage, t } from '../i18n';
 
 /** The tide goes out, and only the right answer still holds water. */
 export function Reveal({ room, state }: { room: Room; state: GameState }) {
@@ -25,9 +26,9 @@ export function Reveal({ room, state }: { room: Room; state: GameState }) {
 
   return (
     <Page className="reveal" dock={
-      <HostDock room={room} state={state} action={last ? 'See who won' : 'Show the scores'} onGo={() => room.next()} />
+      <HostDock room={room} state={state} action={t(last ? 'See who won' : 'Show the scores')} onGo={() => room.next()} />
     }>
-      <Bar left={`${round.turn} of ${round.total}`} right={me?.playing && <span className="score">{number(me.score)} points</span>} />
+      <Bar left={`${number(round.turn)} ${t('of')} ${number(round.total)}`} right={me?.playing && <span className="score">{number(me.score)} {t('points')}</span>} />
       <div className="verdict"><Verdict room={room} state={state} /></div>
       <h1 className="asked">{round.prompt}</h1>
       <ol className="results">
@@ -36,13 +37,13 @@ export function Reveal({ room, state }: { room: Room; state: GameState }) {
           const who = picks.filter((p) => p.choice === i);
           return (
             <li key={i} ref={right ? rightOne : undefined} className={right ? 'result pool' : 'result'} data-right={right || undefined}>
-              <span className="letter">{LETTERS[i]}</span>
+              <span className="letter">{getLanguage() === 'ar' ? ['أ', 'ب', 'ج', 'د'][i] : LETTERS[i]}</span>
               <div className="said">
                 <strong>{option}</strong>
                 {right && <p>{round.fact}</p>}
               </div>
               {who.length > 0 && <Who picks={who} players={state.players} me={room.me} />}
-              {right && who.length === 0 && picks.length > 0 && <p className="nobody">Nobody picked this one</p>}
+              {right && who.length === 0 && picks.length > 0 && <p className="nobody">{t('Nobody picked this one')}</p>}
             </li>
           );
         })}
@@ -59,11 +60,11 @@ function Verdict({ room, state }: { room: Room; state: GameState }) {
 
   if (!me?.playing) {
     const playing = state.players.filter((p) => p.playing && (p.online || picks.some((g) => g.player === p.id))).length;
-    return <p className="big">{correct.length === 0 ? 'Nobody got it' : correct.length === playing ? 'Everyone got it' : `${correct.length} of ${playing} got it`}</p>;
+    return <p className="big">{correct.length === 0 ? t('Nobody got it') : correct.length === playing ? t('Everyone got it') : `${correct.length} of ${playing} got it`}</p>;
   }
   const mine = picks.find((p) => p.player === me.id);
-  if (!mine) return <p className="big">Out of time</p>;
-  if (mine.choice !== round.answer) return <p className="big">Not this time</p>;
-  const praise = me.streak > 1 ? `${me.streak} in a row` : correct.length > 1 && correct[0] === mine ? 'Fastest of all' : 'You got it';
+  if (!mine) return <p className="big">{t('Out of time')}</p>;
+  if (mine.choice !== round.answer) return <p className="big">{t('Not this time')}</p>;
+  const praise = me.streak > 1 ? `${me.streak} in a row` : correct.length > 1 && correct[0] === mine ? t('Fastest of all') : t('You got it');
   return <><p className="big">+{number(mine.points)}</p><p>{praise}</p></>;
 }
