@@ -12,6 +12,7 @@ import { You } from './pages/You';
 import { peek, Room, type Peek, type View } from './room';
 import { Page, Stage, type Scene } from './Stage';
 import { HOME, topicOf } from './topics';
+import { LanguageButton, t, useLanguage } from './i18n';
 
 function ReadyCountdown() {
   const [count, setCount] = useState(3);
@@ -19,7 +20,7 @@ function ReadyCountdown() {
     const timer = window.setInterval(() => setCount((n) => Math.max(0, n - 1)), 1000);
     return () => window.clearInterval(timer);
   }, []);
-  return <div className="ready-countdown"><p className="shout">Everyone’s in</p><span key={count} aria-live="polite">{count || 'Go!'}</span></div>;
+  return <div className="ready-countdown"><p className="shout">{t('Everyone’s in')}</p><span key={count} aria-live="polite">{count || (useLanguage() === 'ar' ? 'انطلق!' : 'Go!')}</span></div>;
 }
 
 type Place =
@@ -40,6 +41,11 @@ const codeInAddress = () => {
 };
 
 export function App() {
+  const language = useLanguage();
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+  }, [language]);
   const [place, setPlace] = useState<Place>({ at: codeInAddress() ? 'opening' : 'home' });
 
   // Opened from an invite: straight back into the game if they were in it, otherwise in through the door.
@@ -124,7 +130,8 @@ export function App() {
   return (
     <>
       <Stage scene={scene} />
-      {view?.offline && <p className="toast" role="alert">Lost the connection. Trying again…</p>}
+      <LanguageButton />
+      {view?.offline && <p className="toast" role="alert">{t('Lost the connection. Trying again…')}</p>}
     </>
   );
 }
@@ -154,8 +161,8 @@ function sceneFor(room: Room, { state, choice }: View, { setup, setSetup, link, 
         card: (
           <div className="topic-card">
             <Icon name={topicOf(round!.category).icon} />
-            <h2>{topicOf(round!.category).name}</h2>
-            <p>{round!.turn === round!.total ? 'Last question' : `Question ${round!.turn}`}</p>
+            <h2>{t(topicOf(round!.category).name)}</h2>
+            <p>{round!.turn === round!.total ? t('Last question') : `${t('Question')} ${round!.turn}`}</p>
           </div>
         ),
       };
@@ -164,7 +171,7 @@ function sceneFor(room: Room, { state, choice }: View, { setup, setSetup, link, 
       return {
         id: `reveal-${turn}`, colours: topic, rise: 620, hold: everyone ? 3600 : 1500, fall: 1900,
         page: <Reveal room={room} state={state} />,
-        card: everyone ? <ReadyCountdown /> : <p className="shout">Time’s up</p>,
+        card: everyone ? <ReadyCountdown /> : <p className="shout">{t('Time’s up')}</p>,
       };
     }
     case 'standings':

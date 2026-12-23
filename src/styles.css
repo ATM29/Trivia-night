@@ -173,6 +173,8 @@ bdi { overflow-wrap: anywhere; }
 .topic-card h2 { font: 400 clamp(46px, 10vw, 132px)/1 var(--display); letter-spacing: -.035em; margin-top: .3em; text-wrap: balance; }
 .topic-card p { margin-top: 1em; font-weight: 600; font-size: clamp(17px, 1.7vw, 24px); }
 .shout { font: 400 clamp(46px, 9vw, 120px)/1.02 var(--display); letter-spacing: -.035em; text-wrap: balance; }
+.language-switch { position: fixed; z-index: 20; inset-block-start: max(12px, env(safe-area-inset-top)); inset-inline-end: max(12px, env(safe-area-inset-right)); border: 1px solid #ffffff55; border-radius: 999px; padding: .55em .9em; color: white; background: #0e1b3ddd; font: 600 14px/1 var(--text); cursor: pointer; box-shadow: 0 4px 18px #0002; }
+html[dir="rtl"] .language-switch { inset-inline-end: max(12px, env(safe-area-inset-left)); }
 .ready-countdown { display: grid; justify-items: center; gap: .3em; }
 .ready-countdown .shout { font-size: clamp(36px, 7vw, 92px); }
 .ready-countdown span { font: 400 clamp(84px, 18vw, 220px)/.9 var(--display); color: var(--pale); animation: count-pop 700ms cubic-bezier(.2,.8,.2,1) both; }

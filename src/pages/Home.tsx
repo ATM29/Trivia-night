@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { isWide, margin, useSpot, useViewport } from '../parts';
 import { Page, useWater } from '../Stage';
 import { CREATURES } from '../topics';
+import { t } from '../i18n';
 
 export function Home({ notice, onHost, onJoin }: { notice?: string; onHost: () => void; onJoin: () => void }) {
   const water = useWater();
@@ -30,12 +31,12 @@ export function Home({ notice, onHost, onJoin }: { notice?: string; onHost: () =
 
   return (
     <Page tide={{ share: level / h }} className="home">
-      <h1 className="title" style={{ fontSize: size, bottom: level - under }}><span>Trivia</span> <span>Night</span></h1>
+      <h1 className="title" style={{ fontSize: size, bottom: level - under }}><span>{t('Trivia')}</span> <span>{t('Night')}</span></h1>
       <div className="home-foot" ref={foot}>
-        <p>{notice ?? 'Music, history, Disney, Marvel and more. Everyone plays on their own phone.'}</p>
+        <p>{notice ? t(notice) : t('Music, history, Disney, Marvel and more. Everyone plays on their own phone.')}</p>
         <div className="stack">
-          <button className="solid" onClick={onHost}>Host a game</button>
-          <button className="ghost" onClick={onJoin}>Join with a code</button>
+          <button className="solid" onClick={onHost}>{t('Host a game')}</button>
+          <button className="ghost" onClick={onJoin}>{t('Join with a code')}</button>
         </div>
       </div>
     </Page>
