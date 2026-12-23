@@ -173,6 +173,10 @@ bdi { overflow-wrap: anywhere; }
 .topic-card h2 { font: 400 clamp(46px, 10vw, 132px)/1 var(--display); letter-spacing: -.035em; margin-top: .3em; text-wrap: balance; }
 .topic-card p { margin-top: 1em; font-weight: 600; font-size: clamp(17px, 1.7vw, 24px); }
 .shout { font: 400 clamp(46px, 9vw, 120px)/1.02 var(--display); letter-spacing: -.035em; text-wrap: balance; }
+.ready-countdown { display: grid; justify-items: center; gap: .3em; }
+.ready-countdown .shout { font-size: clamp(36px, 7vw, 92px); }
+.ready-countdown span { font: 400 clamp(84px, 18vw, 220px)/.9 var(--display); color: var(--pale); animation: count-pop 700ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes count-pop { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: scale(1); } }
 
 /* Reveal ---------------------------------------------------------------------------------------- */
 

@@ -13,6 +13,15 @@ import { peek, Room, type Peek, type View } from './room';
 import { Page, Stage, type Scene } from './Stage';
 import { HOME, topicOf } from './topics';
 
+function ReadyCountdown() {
+  const [count, setCount] = useState(3);
+  useEffect(() => {
+    const timer = window.setInterval(() => setCount((n) => Math.max(0, n - 1)), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return <div className="ready-countdown"><p className="shout">Everyone’s in</p><span key={count} aria-live="polite">{count || 'Go!'}</span></div>;
+}
+
 type Place =
   | { at: 'opening' }
   | { at: 'home'; notice?: string }
@@ -153,9 +162,9 @@ function sceneFor(room: Room, { state, choice }: View, { setup, setSetup, link, 
     case 'reveal': {
       const everyone = state.players.filter((p) => p.playing && p.online).every((p) => p.answered);
       return {
-        id: `reveal-${turn}`, colours: topic, rise: 620, hold: 1500, fall: 1900,
+        id: `reveal-${turn}`, colours: topic, rise: 620, hold: everyone ? 3600 : 1500, fall: 1900,
         page: <Reveal room={room} state={state} />,
-        card: <p className="shout">{everyone ? 'Everyone’s in' : 'Time’s up'}</p>,
+        card: everyone ? <ReadyCountdown /> : <p className="shout">Time’s up</p>,
       };
     }
     case 'standings':
