@@ -9,6 +9,7 @@ export const TOPICS: Record<string, Topic> = {
   disney: { name: 'Disney', icon: 'castle', pale: '#CFDBFF', mid: '#86A2FF', deep: '#1F2FA8' },
   marvel: { name: 'Marvel', icon: 'collision', pale: '#FFCDBD', mid: '#FF8365', deep: '#A8101C' },
   screen: { name: 'Film & TV', icon: 'popcorn', pale: '#E6D6F7', mid: '#B78CE6', deep: '#4A1D78' },
+  egyptian: { name: 'Egyptian culture', icon: 'palm-tree', pale: '#FFE2A8', mid: '#E7A63F', deep: '#744315' },
   science: { name: 'Science & nature', icon: 'ringed-planet', pale: '#B9ECEB', mid: '#46BCBA', deep: '#04515F' },
   world: { name: 'Around the world', icon: 'globe-showing-europe-africa', pale: '#CDEBC9', mid: '#74C681', deep: '#0B5138' },
   food: { name: 'Food & drink', icon: 'croissant', pale: '#FFD3A3', mid: '#F7A04D', deep: '#8A3300' },

@@ -43,7 +43,8 @@ const wentQuiet = (id, seconds) => db.query(
 
 test('the question bank is complete and well formed', async () => {
   const { rows } = await db.query('select * from trivia.questions');
-  assert.equal(rows.length, 144);
+  assert.equal(rows.length, 162);
+  assert.equal(rows.filter((q) => q.category === 'egyptian').length, 18);
   for (const q of rows) {
     assert.equal(new Set(q.options.map((o) => o.toLowerCase())).size, 4, `duplicate option in: ${q.prompt}`);
     assert.ok(q.options.every((o) => o.length <= 34), `option too long for a phone: ${q.prompt}`);

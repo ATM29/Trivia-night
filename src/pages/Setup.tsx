@@ -18,7 +18,7 @@ export function Setup({ room, state, onDone }: { room: Room; state: GameState; o
       <h1 className="heading">Game setup</h1>
       <Choice label="Questions" options={[5, 10, 15, 20].map((n) => ({ value: n, name: String(n) }))}
         value={settings.count} onPick={(count) => set({ count })} />
-      <Choice label="Seconds to answer" options={[10, 15, 20, 30].map((n) => ({ value: n, name: String(n) }))}
+      <Choice label="Seconds to answer" options={[15, 20, 24, 30].map((n) => ({ value: n, name: String(n) }))}
         value={settings.seconds} onPick={(seconds) => set({ seconds })} />
       <Choice label="Between questions" options={[{ value: false, name: 'I press next' }, { value: true, name: 'Keep moving' }]}
         value={settings.auto} onPick={(auto) => set({ auto })} />
