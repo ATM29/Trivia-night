@@ -49,6 +49,9 @@ interface Drop { x: number; y: number; vx: number; vy: number; r: number }
 const TAU = Math.PI * 2;
 const GRAVITY = 1700;       // px/s²
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+// Lower frame rate on phone-sized touch devices: generating SVG clip paths is expensive on many
+// mid-range Android GPUs, especially while the full-screen wave is moving.
+const phoneScreen = window.matchMedia('(pointer: coarse) and (max-width: 800px)');
 
 const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -83,7 +86,7 @@ export class Water {
     const measure = () => {
       this.width = stage.clientWidth || 1;
       this.height = stage.clientHeight || 1;
-      this.step = clamp(this.width / 44, 11, 26);
+      this.step = clamp(this.width / (phoneScreen.matches ? 32 : 44), 11, phoneScreen.matches ? 30 : 26);
       const points = Math.ceil(this.width / this.step) + 2;
       this.ripple = new Float32Array(points);
       this.rippleSpeed = new Float32Array(points);
@@ -191,8 +194,9 @@ export class Water {
   private frame = (now: number) => {
     this.frameId = requestAnimationFrame(this.frame);
     // Calm water doesn't need 120 frames a second, and phones have to last the evening.
-    const busy = this.wave || this.leapers.length || this.drops.length;
-    if (!busy && now - this.last < 14) return;
+    // Keep touch-screen phones to 30 fps; clipping the animated SVG wave is costly on some GPUs.
+    const frameInterval = phoneScreen.matches ? 1000 / 30 : 14;
+    if (now - this.last < frameInterval) return;
     // The wave keeps to real time on a slow phone; the splashing about can afford to lag.
     const passed = clamp((now - this.last) / 1000, 0, 0.3);
     const dt = Math.min(passed, 0.05);
