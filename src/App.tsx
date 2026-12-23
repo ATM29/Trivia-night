@@ -15,12 +15,14 @@ import { HOME, topicOf } from './topics';
 import { LanguageButton, t, useLanguage } from './i18n';
 
 function ReadyCountdown() {
-  const [count, setCount] = useState(3);
-  useEffect(() => {
-    const timer = window.setInterval(() => setCount((n) => Math.max(0, n - 1)), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return <div className="ready-countdown"><p className="shout">{t('Everyone’s in')}</p><span key={count} aria-live="polite">{count || (useLanguage() === 'ar' ? 'انطلق!' : 'Go!')}</span></div>;
+  const language = useLanguage();
+  return <div className="ready-countdown">
+    <p className="shout">{t('Everyone’s in')}</p>
+    <div className="count-sequence" aria-hidden="true">
+      <span>3</span><span>2</span><span>1</span><span>{language === 'ar' ? 'انطلق!' : 'Go!'}</span>
+    </div>
+    <span className="sr-only" aria-live="polite">{language === 'ar' ? 'ثلاثة، اثنان، واحد، انطلق!' : 'Three, two, one, go!'}</span>
+  </div>;
 }
 
 type Place =
