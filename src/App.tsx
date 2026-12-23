@@ -153,7 +153,7 @@ function sceneFor(room: Room, { state, choice }: View, { setup, setSetup, link, 
     case 'reveal': {
       const everyone = state.players.filter((p) => p.playing && p.online).every((p) => p.answered);
       return {
-        id: `reveal-${turn}`, colours: topic, rise: 620, hold: 420, fall: 1900,
+        id: `reveal-${turn}`, colours: topic, rise: 620, hold: 1500, fall: 1900,
         page: <Reveal room={room} state={state} />,
         card: <p className="shout">{everyone ? 'Everyone’s in' : 'Time’s up'}</p>,
       };
