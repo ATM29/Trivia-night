@@ -3,10 +3,12 @@ import { Bar, HostDock, LETTERS, number, Who } from '../parts';
 import { Page } from '../Stage';
 import type { GameState, Room } from '../room';
 import { getLanguage, t } from '../i18n';
+import { arabicRound } from '../questions.ar';
 
 /** The tide goes out, and only the right answer still holds water. */
 export function Reveal({ room, state }: { room: Room; state: GameState }) {
   const round = state.round!;
+  const display = arabicRound(round, getLanguage());
   const picks = round.picks ?? [];
   const me = state.players.find((p) => p.id === room.me);
   const last = round.turn === round.total;
@@ -30,9 +32,9 @@ export function Reveal({ room, state }: { room: Room; state: GameState }) {
     }>
       <Bar left={`${number(round.turn)} ${t('of')} ${number(round.total)}`} right={me?.playing && <span className="score">{number(me.score)} {t('points')}</span>} />
       <div className="verdict"><Verdict room={room} state={state} /></div>
-      <h1 className="asked">{round.prompt}</h1>
+      <h1 className="asked">{display.prompt}</h1>
       <ol className="results">
-        {round.options.map((option, i) => {
+        {display.options.map((option, i) => {
           const right = i === round.answer;
           const who = picks.filter((p) => p.choice === i);
           return (
@@ -40,7 +42,7 @@ export function Reveal({ room, state }: { room: Room; state: GameState }) {
               <span className="letter">{getLanguage() === 'ar' ? ['أ', 'ب', 'ج', 'د'][i] : LETTERS[i]}</span>
               <div className="said">
                 <strong>{option}</strong>
-                {right && <p>{round.fact}</p>}
+                {right && <p>{display.fact}</p>}
               </div>
               {who.length > 0 && <Who picks={who} players={state.players} me={room.me} />}
               {right && who.length === 0 && picks.length > 0 && <p className="nobody">{t('Nobody picked this one')}</p>}

@@ -4,10 +4,12 @@ import { Bar, fitted, LETTERS, listed, number, useReached, useViewport } from '.
 import { Page, useWater } from '../Stage';
 import { clock, type GameState, type Room } from '../room';
 import { getLanguage, t } from '../i18n';
+import { arabicRound } from '../questions.ar';
 
 export function Question({ room, state, choice }: { room: Room; state: GameState; choice: number | null }) {
   const water = useWater();
   const round = state.round!;
+  const display = arabicRound(round, getLanguage());
   const closesAt = round.closesAt ?? round.opensAt + 20_000;
   const open = useReached(round.opensAt + 40);
   const over = useReached(closesAt);
@@ -52,7 +54,7 @@ export function Question({ room, state, choice }: { room: Room; state: GameState
           : `${answered.length} of ${crew.length} in`
       } />
       <div className="ask">
-        <h1 className="prompt" style={{ fontSize: fitted(round.prompt, viewport, 0.36) }}>{round.prompt}</h1>
+        <h1 className="prompt" style={{ fontSize: fitted(display.prompt, viewport, 0.36) }}>{display.prompt}</h1>
         <p className="status" role="status">
           {over ? t('Time’s up')
             : choice !== null ? (pending.length ? <>{t('Locked in. Waiting for')} <bdi>{listed(pending.map((p) => p.name))}</bdi></> : t('Locked in'))
@@ -60,7 +62,7 @@ export function Question({ room, state, choice }: { room: Room; state: GameState
         </p>
       </div>
       <ol className="options" style={{ '--in': `${optionsIn}ms`, '--x': touch.x, '--y': touch.y } as CSSProperties}>
-        {round.options.map((option, i) => (
+        {display.options.map((option, i) => (
           <li key={i} style={{ '--i': i } as CSSProperties}>
             <button disabled={!canAnswer} data-picked={choice === i || undefined} data-passed={(choice !== null && choice !== i) || undefined}
               onClick={(e) => {

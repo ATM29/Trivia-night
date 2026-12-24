@@ -5,6 +5,7 @@ import { Page } from '../Stage';
 import type { GameState, PastRound, Room } from '../room';
 import { topicOf } from '../topics';
 import { getLanguage, t } from '../i18n';
+import { arabicRound } from '../questions.ar';
 
 export function Finale({ room, state, onLeave }: { room: Room; state: GameState; onLeave: () => void }) {
   const all = ranked(state.players);
@@ -74,12 +75,13 @@ function Recap({ room, state }: { room: Room; state: GameState }) {
     <section className="recap">
       <h2 className="heading">{t('Who picked what')}</h2>
       <ol>
-        {rounds.map((r) => (
-          <li key={r.turn}>
+        {rounds.map((r) => {
+          const display = arabicRound(r, getLanguage());
+          return <li key={r.turn}>
             <p className="recap-topic"><Icon name={topicOf(r.category).icon} />{t(topicOf(r.category).name)}</p>
-            <h3>{r.prompt}</h3>
+            <h3>{display.prompt}</h3>
             <ul className="recap-picks">
-              {r.options.map((option, i) => {
+              {display.options.map((option, i) => {
                 const who = r.picks.filter((p) => p.choice === i);
                 const right = i === r.answer;
                 return (right || who.length > 0) && (
@@ -90,8 +92,8 @@ function Recap({ room, state }: { room: Room; state: GameState }) {
                 );
               })}
             </ul>
-          </li>
-        ))}
+          </li>;
+        })}
       </ol>
     </section>
   );
