@@ -1,4 +1,5 @@
 import type { Round } from './room';
+import { generalArabic } from './questions.ar.general';
 
 /** Arabic copy is keyed by the original English prompt so shuffled option order stays aligned. */
 const egyptian: Record<string, { prompt: string; sourceOptions: string[]; options: string[]; fact: string }> = {
@@ -24,6 +25,6 @@ const egyptian: Record<string, { prompt: string; sourceOptions: string[]; option
 
 export function arabicRound<T extends Pick<Round, 'prompt' | 'options' | 'fact'>>(round: T, language: string): T {
   if (language !== 'ar') return round;
-  const translation = egyptian[round.prompt];
-  return translation ? { ...round, prompt: translation.prompt, options: round.options.map((option) => translation.options[translation.sourceOptions.indexOf(option)] ?? option), fact: translation.fact } : round;
+  const translation = egyptian[round.prompt] ?? generalArabic[round.prompt];
+  return translation ? { ...round, prompt: translation.prompt, options: round.options.map((option) => translation.options[translation.sourceOptions.indexOf(option)] ?? option), fact: 'fact' in translation ? translation.fact : round.fact } : round;
 }
