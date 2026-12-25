@@ -3,7 +3,7 @@
 //
 // Each page is laid out twice, once dry and once underwater, with the colours swapped. Water is
 // simply the shape through which the underwater copy shows, so type changes colour at the waterline.
-import { shapeOf } from './Icon';
+import { creatureColour, shapeOf } from './Icon';
 import { clock } from './room';
 
 /** How high the water stands on a page. */
@@ -149,6 +149,7 @@ export class Water {
     const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     el.setAttribute('viewBox', '0 0 32 32');
     el.setAttribute('width', String(size));
+    if (creatureColour(creature)) el.style.color = creatureColour(creature)!;
     el.innerHTML = shapeOf(creature);
     this.page.spray.append(el);
     const forwards = place < 0.5 ? 1 : -1;

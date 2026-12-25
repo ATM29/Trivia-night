@@ -158,7 +158,7 @@ function sceneFor(room: Room, { state, choice }: View, { setup, setSetup, link, 
         };
     case 'question':
       return {
-        id: `question-${turn}`, colours: topic, rise: 1000, fall: 1000, until: round!.opensAt - 1850,
+        id: `question-${turn}`, colours: topic, rise: 1000, fall: 1000, until: round!.opensAt - 3500,
         page: <Question room={room} state={state} choice={choice} />,
         card: (
           <div className="topic-card">
